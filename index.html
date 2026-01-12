@@ -60,34 +60,40 @@
   </div>
 
   <script>
-    const supabase = supabaseJs.createClient(
-      "https://gojfgrlkrmakldhnhngb.supabase.co",
-      "sb_publishable_GciK1mIKJtgGJSgSwY7E2Q_xgPyvofN"
-    );
+  const supabase = supabaseJs.createClient(
+    "https://gojfgrlkrmakldhnhngb.supabase.co",
+    "sb_publishable_GciK1mIKJtgGJSgSwY7E2Q_xgPyvofN"
+  );
 
-    async function startChat() {
-      const name = document.getElementById("name").value.trim();
-      if (!name) {
-        alert("Ingresá tu nombre");
-        return;
-      }
+  async function startChat() {
+    const input = document.getElementById("name");
+    const name = input.value.trim();
 
-      const { data, error } = await supabase
-        .from("conversations")
-        .insert({ name })
-        .select()
-        .single();
-
-      if (error) {
-        alert("Error al crear el chat");
-        console.error(error);
-        return;
-      }
-
-      window.location.href = "chat.html?id=" + data.id;
+    if (!name) {
+      alert("Ingresá tu nombre");
+      return;
     }
-  </script>
+
+    const { data, error } = await supabase
+      .from("conversations")
+      .insert({ name })
+      .select()
+      .single();
+
+    if (error) {
+      console.error(error);
+      alert("Error creando el chat");
+      return;
+    }
+
+    window.location.href = "chat.html?id=" + data.id;
+  }
+
+  // DEBUG: para asegurarnos que la función existe
+  window.startChat = startChat;
+</script>
 
 </body>
 
 </html>
+
