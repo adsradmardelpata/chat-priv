@@ -1,50 +1,39 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
   <title>Acceso privado</title>
 
-  <!-- Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
   <style>
     body {
       margin: 0;
       background: #0f0f0f;
-      color: #ffffff;
+      color: #fff;
       font-family: Arial, sans-serif;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       height: 100vh;
     }
     .box {
-      width: 360px;
       background: #1a1a1a;
       padding: 24px;
       border-radius: 12px;
       text-align: center;
+      width: 320px;
     }
-    h2 {
-      margin-bottom: 16px;
-    }
-    input {
+    input, button {
       width: 100%;
       padding: 12px;
       margin-top: 10px;
       border-radius: 8px;
       border: none;
-      outline: none;
       font-size: 16px;
     }
     button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 14px;
-      border-radius: 8px;
-      border: none;
       background: #25d366;
-      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -56,44 +45,34 @@
   <div class="box">
     <h2>Acceso privado</h2>
     <input id="name" placeholder="Tu nombre" />
-    <button onclick="startChat()">Entrar al chat</button>
+    <button id="btn">Entrar al chat</button>
   </div>
 
   <script>
-  const supabase = supabaseJs.createClient(
-    "https://gojfgrlkrmakldhnhngb.supabase.co",
-    "sb_publishable_GciK1mIKJtgGJSgSwY7E2Q_xgPyvofN"
-  );
+    const supabase = supabaseJs.createClient(
+      "https://gojfgrlkrmakldhnhngb.supabase.co",
+      "sb_publishable_GciK1mIKJtgGJSgSwY7E2Q_xgPyvofN"
+    );
 
-  async function startChat() {
-    const input = document.getElementById("name");
-    const name = input.value.trim();
+    document.getElementById("btn").addEventListener("click", async () => {
+      const name = document.getElementById("name").value.trim();
+      if (!name) return alert("Ingresá tu nombre");
 
-    if (!name) {
-      alert("Ingresá tu nombre");
-      return;
-    }
+      const { data, error } = await supabase
+        .from("conversations")
+        .insert({ name })
+        .select()
+        .single();
 
-    const { data, error } = await supabase
-      .from("conversations")
-      .insert({ name })
-      .select()
-      .single();
+      if (error) {
+        console.error(error);
+        alert("Error creando chat");
+        return;
+      }
 
-    if (error) {
-      console.error(error);
-      alert("Error creando el chat");
-      return;
-    }
-
-    window.location.href = "chat.html?id=" + data.id;
-  }
-
-  // DEBUG: para asegurarnos que la función existe
-  window.startChat = startChat;
-</script>
+      window.location.href = "chat.html?id=" + data.id;
+    });
+  </script>
 
 </body>
-
 </html>
-
